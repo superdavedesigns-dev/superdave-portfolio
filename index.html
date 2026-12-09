@@ -256,37 +256,7 @@ function renderFilters() {
   ["All", ...new Set(PROJECTS.map(p => p.category))].forEach(c => {
     const b = document.createElement("button");
     b.className = "chip"; b.textContent = c; b.setAttribute("aria-pressed", c === active);
-    b.onclick = () => { active = c; const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
-const casegrid = document.getElementById("casegrid");
-CASES.forEach(c => {
-  const a = mk("a", "card"); a.href = "#case-" + c.id;
-  a.innerHTML = '<div class="thumb' + (c.cover ? "" : " empty") + '" data-empty="Add a cover image"></div><h3></h3><p></p>';
-  if (c.cover) a.querySelector(".thumb").style.backgroundImage = 'url("' + c.cover + '")';
-  a.querySelector("h3").textContent = c.title;
-  a.querySelector("p").textContent = [c.category, c.year].filter(Boolean).join(", ");
-  casegrid.appendChild(a);
-});
-function renderCase(c) {
-  const v = document.getElementById("case"); v.innerHTML = "";
-  const back = mk("a", "back", "Back to case studies"); back.href = "#cases"; v.appendChild(back);
-  v.appendChild(mk("h2", "", c.title));
-  v.appendChild(mk("p", "meta", [c.client, c.role, c.year].filter(Boolean).join(", ")));
-  if (c.summary) v.appendChild(mk("p", "lead", c.summary));
-  (c.sections || []).forEach(s => { v.appendChild(mk("h3", "sec", s.h)); v.appendChild(mk("p", "txt", s.t)); });
-  const g = mk("div", "grid");
-  (c.items || []).forEach(i => g.appendChild(cardFor(i, i.caption || "")));
-  v.appendChild(g);
-}
-const baseTitle = document.title;
-function route() {
-  const m = location.hash.match(/^#case-(.+)$/), c = m && CASES.find(x => x.id === m[1]);
-  document.getElementById("home").hidden = !!c;
-  document.getElementById("case").hidden = !c;
-  if (c) { renderCase(c); document.title = c.title + " | Superdave"; window.scrollTo(0, 0); }
-  else { document.title = baseTitle; try { const e = location.hash && document.querySelector(location.hash); if (e) e.scrollIntoView(); } catch (x) {} }
-}
-window.addEventListener("hashchange", route);
-renderFilters(); renderGrid(); route(); };
+    b.onclick = () => { active = c; renderFilters(); renderGrid(); };
     filters.appendChild(b);
   });
 }
@@ -334,7 +304,37 @@ document.getElementById("pclose").onclick = () => dlg.close();
 dlg.addEventListener("close", () => { stage.innerHTML = ""; });
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 
-renderFilters(); renderGrid();
+const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+const casegrid = document.getElementById("casegrid");
+CASES.forEach(c => {
+  const a = mk("a", "card"); a.href = "#case-" + c.id;
+  a.innerHTML = '<div class="thumb' + (c.cover ? "" : " empty") + '" data-empty="Add a cover image"></div><h3></h3><p></p>';
+  if (c.cover) a.querySelector(".thumb").style.backgroundImage = 'url("' + c.cover + '")';
+  a.querySelector("h3").textContent = c.title;
+  a.querySelector("p").textContent = [c.category, c.year].filter(Boolean).join(", ");
+  casegrid.appendChild(a);
+});
+function renderCase(c) {
+  const v = document.getElementById("case"); v.innerHTML = "";
+  const back = mk("a", "back", "Back to case studies"); back.href = "#cases"; v.appendChild(back);
+  v.appendChild(mk("h2", "", c.title));
+  v.appendChild(mk("p", "meta", [c.client, c.role, c.year].filter(Boolean).join(", ")));
+  if (c.summary) v.appendChild(mk("p", "lead", c.summary));
+  (c.sections || []).forEach(s => { v.appendChild(mk("h3", "sec", s.h)); v.appendChild(mk("p", "txt", s.t)); });
+  const g = mk("div", "grid");
+  (c.items || []).forEach(i => g.appendChild(cardFor(i, i.caption || "")));
+  v.appendChild(g);
+}
+const baseTitle = document.title;
+function route() {
+  const m = location.hash.match(/^#case-(.+)$/), c = m && CASES.find(x => x.id === m[1]);
+  document.getElementById("home").hidden = !!c;
+  document.getElementById("case").hidden = !c;
+  if (c) { renderCase(c); document.title = c.title + " | Superdave"; window.scrollTo(0, 0); }
+  else { document.title = baseTitle; try { const e = location.hash && document.querySelector(location.hash); if (e) e.scrollIntoView(); } catch (x) {} }
+}
+window.addEventListener("hashchange", route);
+renderFilters(); renderGrid(); route();
 </script>
 </body>
 </html>
