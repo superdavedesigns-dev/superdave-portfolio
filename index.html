@@ -50,7 +50,7 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:32px 28px}
 .card{background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;width:100%}
 .thumb{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#2E2614 center/cover}
-.thumb.empty::before{content:"Add your video";position:absolute;left:14px;bottom:10px;font-size:14px;opacity:.6}
+.thumb.empty::before{content:attr(data-empty);position:absolute;left:14px;bottom:10px;font-size:14px;opacity:.6}
 .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--yellow);display:grid;place-items:center}
 .card:hover .thumb{box-shadow:0 0 0 3px var(--yellow)}
 .card h3{font-size:22px;font-weight:700;margin-top:14px;line-height:1.2}
@@ -79,6 +79,17 @@ dialog::backdrop{background:rgba(23,19,13,.88)}
 .stage.tall{aspect-ratio:9/16;height:min(78vh,760px)}
 .stage iframe,.stage video,.stage img{width:100%;height:100%;border:0;object-fit:contain}
 .stage p{padding:24px;text-align:center;opacity:.8}
+.cases{padding:88px 0}
+a.card{display:block;text-decoration:none}
+.cases .thumb,.case .thumb{color:var(--paper)}
+.cases .card:hover .thumb,.case .card:hover .thumb{box-shadow:0 0 0 3px var(--ink)}
+.case{padding-top:40px;padding-bottom:88px}
+.back{display:inline-block;font-weight:700;margin-bottom:28px}
+.meta{font-weight:500;margin-top:14px}
+.case .lead{font-size:22px;line-height:1.35;max-width:46ch;opacity:1}
+.case h3.sec{font-size:26px;margin-top:36px}
+.case p.txt{max-width:60ch;margin-top:8px}
+.case .grid{margin-top:48px}
 @media(min-width:800px){.row{grid-template-columns:1.1fr 2fr .8fr;align-items:baseline}.row .price{text-align:right}.about{grid-template-columns:1.2fr 1fr}}
 @media(max-width:640px){.links a:not(.btn){display:none}.brand small{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.track{animation:none}.track [aria-hidden]{display:none}.stripe{overflow-x:auto}}
@@ -90,13 +101,13 @@ dialog::backdrop{background:rgba(23,19,13,.88)}
   <nav>
     <a class="brand" href="#top">Superdave<small>Design’s <span data-city>Lagos</span></small></a>
     <div class="links">
-      <a href="#work">Work</a><a href="#services">Services</a><a href="#about">About</a>
+      <a href="#cases">Case studies</a><a href="#work">Motion</a><a href="#services">Services</a><a href="#about">About</a>
       <a class="btn" href="#contact" data-wa>Book a promo</a>
     </div>
   </nav>
 </header>
 
-<main id="top">
+<main id="top"><div id="home">
   <section class="hero wrap">
     <h1 class="mark">Superdave<span>Design’s <span data-city>Lagos</span></span></h1>
     <p>Motion design for events, brands and stories. Booking December event promos now.</p>
@@ -113,9 +124,17 @@ dialog::backdrop{background:rgba(23,19,13,.88)}
     </div>
   </div>
 
+  <section id="cases" class="cases">
+    <div class="wrap">
+      <h2>Case studies</h2>
+      <p class="lead">Full projects, with the thinking behind them.</p>
+      <div class="grid" id="casegrid" style="margin-top:32px"></div>
+    </div>
+  </section>
+
   <section id="work" class="dark">
     <div class="wrap">
-      <h2>Selected work</h2>
+      <h2>More motion work</h2>
       <p class="lead">Tap a project to watch it. Use the filters to see one kind of work at a time.</p>
       <div class="filters" id="filters" role="group" aria-label="Filter work"></div>
       <div class="grid" id="grid"></div>
@@ -154,6 +173,8 @@ dialog::backdrop{background:rgba(23,19,13,.88)}
       <a class="btn" data-wa>Message me on WhatsApp</a>
     </div>
   </section>
+</div>
+<article id="case" class="wrap case" hidden></article>
 </main>
 
 <footer class="dark" style="padding-top:0">
@@ -169,7 +190,7 @@ dialog::backdrop{background:rgba(23,19,13,.88)}
 /* ============ EDIT THIS PART ============ */
 const SITE = {
   city: "Lagos",                 // change to "Rio" when you move
-  whatsapp: "234 8129359394",     // 234 + your number without the leading 0
+  whatsapp: "234XXXXXXXXXX",     // 234 + your number without the leading 0
   message: "Hi Dave, I'd like an event promo animation.\nEvent: \nDate: \nVenue: "
 };
 
@@ -180,10 +201,39 @@ const SITE = {
    ratio: "16/9" (default) or "9/16" for Reels and Stories */
 const PROJECTS = [
   { title: "B-Side Radio Digital: logo animation", category: "Motion", year: "2026", video: "", ratio: "16/9" },
-  { title: "Red Room: LED billboard motion",       category: "Motion", year: "2026", video: "", ratio: "16/9" },
   { title: "Event promo: announcement",            category: "Motion", year: "2026", video: "", ratio: "9/16" },
-  { title: "Mothercare Ng: social campaign design", category: "Brand design", image: "" },
   { title: "Vlog edit sample",                     category: "Video editing", video: "", ratio: "16/9" }
+];
+
+/* CASE STUDIES: one block per project. Copy a block to add another.
+   id: short word for the link (yoursite/#case-red-room)
+   cover: card picture, e.g. "images/red-room-cover.jpg"
+   sections: write as many headings and paragraphs as you like
+   items: the videos and pictures for this case (same fields as PROJECTS, plus caption) */
+const CASES = [
+  { id: "red-room", title: "Red Room by Media Reach", client: "Media Reach", category: "Motion", role: "Motion graphics", year: "2026", cover: "",
+    summary: "Motion graphics for Red Room, from the main banner to the social media assets that promoted it.",
+    sections: [
+      { h: "The brief", t: "[Write 2 or 3 sentences: what Media Reach needed and who the audience was.]" },
+      { h: "What I made", t: "[List the pieces: the banner animation, the Story and feed videos, and the formats.]" },
+      { h: "The result", t: "[Add anything you can share: feedback, reach, or how the client used the pieces.]" }
+    ],
+    items: [
+      { title: "Main banner animation", video: "", ratio: "16/9", caption: "Banner" },
+      { title: "Social media: Story", video: "", ratio: "9/16", caption: "Story" },
+      { title: "Social media: feed teaser", video: "", ratio: "16/9", caption: "Feed" }
+    ] },
+  { id: "mothercare-ng", title: "Mothercare Ng: social campaign design", client: "Mothercare Ng", category: "Graphic design", role: "Graphic design", year: "", cover: "",
+    summary: "Social media graphics and campaign design for the Nigerian branch of Mothercare.",
+    sections: [
+      { h: "The brief", t: "[What the campaign needed to do.]" },
+      { h: "Why I designed it this way", t: "[Explain your choices: colour, layout, the audience.]" }
+    ],
+    items: [
+      { title: "Campaign graphic 1", image: "", caption: "" },
+      { title: "Campaign graphic 2", image: "", caption: "" },
+      { title: "Campaign graphic 3", image: "", caption: "" }
+    ] }
 ];
 /* ============ END OF EDIT AREA ============ */
 
@@ -206,25 +256,56 @@ function renderFilters() {
   ["All", ...new Set(PROJECTS.map(p => p.category))].forEach(c => {
     const b = document.createElement("button");
     b.className = "chip"; b.textContent = c; b.setAttribute("aria-pressed", c === active);
-    b.onclick = () => { active = c; renderFilters(); renderGrid(); };
+    b.onclick = () => { active = c; const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+const casegrid = document.getElementById("casegrid");
+CASES.forEach(c => {
+  const a = mk("a", "card"); a.href = "#case-" + c.id;
+  a.innerHTML = '<div class="thumb' + (c.cover ? "" : " empty") + '" data-empty="Add a cover image"></div><h3></h3><p></p>';
+  if (c.cover) a.querySelector(".thumb").style.backgroundImage = 'url("' + c.cover + '")';
+  a.querySelector("h3").textContent = c.title;
+  a.querySelector("p").textContent = [c.category, c.year].filter(Boolean).join(", ");
+  casegrid.appendChild(a);
+});
+function renderCase(c) {
+  const v = document.getElementById("case"); v.innerHTML = "";
+  const back = mk("a", "back", "Back to case studies"); back.href = "#cases"; v.appendChild(back);
+  v.appendChild(mk("h2", "", c.title));
+  v.appendChild(mk("p", "meta", [c.client, c.role, c.year].filter(Boolean).join(", ")));
+  if (c.summary) v.appendChild(mk("p", "lead", c.summary));
+  (c.sections || []).forEach(s => { v.appendChild(mk("h3", "sec", s.h)); v.appendChild(mk("p", "txt", s.t)); });
+  const g = mk("div", "grid");
+  (c.items || []).forEach(i => g.appendChild(cardFor(i, i.caption || "")));
+  v.appendChild(g);
+}
+const baseTitle = document.title;
+function route() {
+  const m = location.hash.match(/^#case-(.+)$/), c = m && CASES.find(x => x.id === m[1]);
+  document.getElementById("home").hidden = !!c;
+  document.getElementById("case").hidden = !c;
+  if (c) { renderCase(c); document.title = c.title + " | Superdave"; window.scrollTo(0, 0); }
+  else { document.title = baseTitle; try { const e = location.hash && document.querySelector(location.hash); if (e) e.scrollIntoView(); } catch (x) {} }
+}
+window.addEventListener("hashchange", route);
+renderFilters(); renderGrid(); route(); };
     filters.appendChild(b);
   });
 }
 
+function cardFor(p, sub) {
+  const card = document.createElement("button");
+  card.className = "card";
+  const t = thumbFor(p);
+  card.innerHTML = '<div class="thumb' + (t ? "" : " empty") + '" data-empty="' + (p.image !== undefined ? "Add your image" : "Add your video") + '"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#17130D" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg></span></div><h3></h3><p></p>';
+  if (t) card.querySelector(".thumb").style.backgroundImage = 'url("' + t + '")';
+  if (!p.video) card.querySelector(".play").style.display = "none";
+  card.querySelector("h3").textContent = p.title;
+  card.querySelector("p").textContent = sub !== undefined ? sub : p.category + (p.year ? ", " + p.year : "");
+  card.onclick = () => openPlayer(p);
+  return card;
+}
 function renderGrid() {
   grid.innerHTML = "";
-  PROJECTS.forEach((p, i) => {
-    if (active !== "All" && p.category !== active) return;
-    const card = document.createElement("button");
-    card.className = "card";
-    const t = thumbFor(p);
-    card.innerHTML = '<div class="thumb' + (t ? "" : " empty") + '"><span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#17130D" aria-hidden="true"><path d="M7 4l14 8-14 8z"/></svg></span></div><h3></h3><p></p>';
-    if (t) card.querySelector(".thumb").style.backgroundImage = 'url("' + t + '")';
-    card.querySelector("h3").textContent = p.title;
-    card.querySelector("p").textContent = p.category + (p.year ? ", " + p.year : "");
-    card.onclick = () => openPlayer(p);
-    grid.appendChild(card);
-  });
+  PROJECTS.forEach(p => { if (active === "All" || p.category === active) grid.appendChild(cardFor(p)); });
 }
 
 function openPlayer(p) {
